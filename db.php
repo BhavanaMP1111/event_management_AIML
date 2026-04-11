@@ -2,7 +2,7 @@
 $host = "localhost";
 $user = "root";
 $pass = "";
-$db   = "event_new";
+$db   = "event_final";
 
 $conn = new mysqli($host, $user, $pass, $db);
 
@@ -26,8 +26,7 @@ if ($result->num_rows == 0) {
         event_id INT NOT NULL,
         photo_path VARCHAR(500) NOT NULL,
         photo_name VARCHAR(255),
-        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
 }
 ?>
