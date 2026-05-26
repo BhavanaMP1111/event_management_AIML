@@ -17,6 +17,13 @@ if ($result->num_rows == 0) {
     $conn->query("ALTER TABLE events ADD COLUMN department VARCHAR(100) DEFAULT 'CSE' AFTER sem");
 }
 
+// Add coordinator column
+$check_coordinator = "SHOW COLUMNS FROM events LIKE 'coordinator'";
+$result = $conn->query($check_coordinator);
+if ($result->num_rows == 0) {
+    $conn->query("ALTER TABLE events ADD COLUMN coordinator VARCHAR(255) DEFAULT NULL AFTER department");
+}
+
 // Add multiple photos support - create new table for event galleries
 $check_gallery = "SHOW TABLES LIKE 'event_gallery'";
 $result = $conn->query($check_gallery);
@@ -26,7 +33,8 @@ if ($result->num_rows == 0) {
         event_id INT NOT NULL,
         photo_path VARCHAR(500) NOT NULL,
         photo_name VARCHAR(255),
-        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
     )");
 }
 ?>

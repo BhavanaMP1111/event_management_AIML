@@ -5,48 +5,47 @@ if(!isset($_SESSION['admin'])){
 }
 include 'db.php';
 
-// Get filter parameters
+// Determine if user is super admin (principal)
+$is_super_admin = ($_SESSION['admin'] == 'admin');
+
+// Get filter parameters from URL (sent by export button)
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
-$department = isset($_GET['department']) ? trim($_GET['department']) : '';
-$status = isset($_GET['status']) ? trim($_GET['status']) : '';
+$status_filter = isset($_GET['status']) ? trim($_GET['status']) : '';
 
 // Base query
 $sql = "SELECT * FROM events WHERE 1=1";
 $params = [];
 $types = "";
 
-// Apply global search (now includes department and semester)
-if(!empty($search)){
-    $sql .= " AND (event_name LIKE ? OR event_type LIKE ? OR resource_person LIKE ? OR department LIKE ? OR sem LIKE ?)";
-    $like = "%$search%";
-    $params[] = $like; // event_name
-    $params[] = $like; // event_type
-    $params[] = $like; // resource_person
-    $params[] = $like; // department
-    $params[] = $like; // semester
-    $types .= "sssss";
-}
-
-// Apply exact department filter (if a separate dropdown is used)
-if(!empty($department)){
+// ----- 1. Department restriction (based on login) -----
+if(!$is_super_admin){
+    $user_dept = $_SESSION['department'] ?? 'CSE';
     $sql .= " AND department = ?";
-    $params[] = $department;
+    $params[] = $user_dept;
     $types .= "s";
 }
 
-// Apply status filter
-if(!empty($status)){
+// ----- 2. Global search (event_name, event_type, resource_person, department, sem) -----
+if(!empty($search)){
+    $sql .= " AND (event_name LIKE ? OR event_type LIKE ? OR resource_person LIKE ? OR department LIKE ? OR sem LIKE ?)";
+    $like = "%$search%";
+    for($i=0; $i<5; $i++) $params[] = $like;
+    $types .= "sssss";
+}
+
+// ----- 3. Status filter -----
+if(!empty($status_filter)){
     $today = date('Y-m-d');
-    if($status == 'upcoming'){
+    if($status_filter == 'upcoming'){
         $sql .= " AND event_start_date > ?";
         $params[] = $today;
         $types .= "s";
-    } elseif($status == 'ongoing'){
+    } elseif($status_filter == 'ongoing'){
         $sql .= " AND event_start_date <= ? AND event_end_date >= ?";
         $params[] = $today;
         $params[] = $today;
         $types .= "ss";
-    } elseif($status == 'completed'){
+    } elseif($status_filter == 'completed'){
         $sql .= " AND event_end_date < ?";
         $params[] = $today;
         $types .= "s";
